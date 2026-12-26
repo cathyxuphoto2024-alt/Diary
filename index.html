@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的日记</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f4a7a">
+<style>
+:root{color-scheme:light dark;--bg:#eef1f5;--paper:#fff;--ink:#1d2533;--blue:#2f4a7a;--on:#fff;--line:#d3dbe8;--red:#b23a48}
+@media(prefers-color-scheme:dark){:root{--bg:#141923;--paper:#1c2331;--ink:#e6eaf2;--blue:#9db8ea;--on:#141923;--line:#323d52;--red:#ef8b96}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}
+header{display:flex;align-items:center;gap:8px}h1{flex:1;margin:0;font:600 22px/1.3 "Noto Serif CJK SC",serif;color:var(--blue);text-align:center}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--paper);color:var(--blue);border-radius:8px;padding:8px 12px;min-height:44px}
+.on{background:var(--blue);color:var(--on)}
+textarea{display:block;width:100%;min-height:45vh;margin:10px 0 4px;padding:0 12px;border:0;border-left:3px solid var(--red);color:var(--ink);font:inherit;line-height:32px;background:var(--paper) repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-attachment:local;resize:vertical}
+#status{font-size:14px;min-height:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0;text-align:center}
+#cal button{padding:4px 0}#cal .has{border:2px solid var(--red);font-weight:700}
+dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:96vw}dialog img{max-width:100%;max-height:75vh;display:block}
+[hidden]{display:none!important}
+</style></head><body><main>
+<header><button id="prev" aria-label="前一天">‹</button><h1 id="title"></h1><button id="next" aria-label="后一天">›</button></header>
+<div class="row"><button id="today">今天</button><button id="calBtn">日历</button></div>
+<section id="calBox" hidden>
+<header><button id="pm" aria-label="上个月">‹</button><h1 id="month"></h1><button id="nm" aria-label="下个月">›</button></header>
+<div id="cal"></div></section>
+<textarea id="text" placeholder="写下今天的事……（点三星键盘上的麦克风可语音输入）" disabled></textarea>
+<div id="status" role="status">正在打开…</div>
+<div class="row"><label class="btn">添加照片<input id="file" type="file" accept="image/*" multiple hidden></label></div>
+<div id="photos"></div>
+<hr>
+<div class="row"><button id="exp">导出备份</button><label class="btn">恢复备份<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
+<small>日记只保存在这台手机的浏览器里，不会上传。清除浏览器数据会删掉日记，请定期导出备份。</small>
+<dialog id="view"><img id="big" alt="照片"><div class="row"><button id="close">关闭</button><button id="del">删除照片</button></div></dialog>
+</main>
+<script>
+const $=id=>document.getElementById(id),data=new Map();
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=k=>new Date(k+'T12:00:00');
+let db,cur=key(new Date()),lastToday=cur,month=parse(cur),shown=0;
+const rec=k=>data.get(k)||{date:k,text:'',photos:[]};
+function save(r){
+  data.set(r.date,r);$('status').textContent='保存中…';
+  const t=db.transaction('e','readwrite'),s=t.objectStore('e');
+  r.text||r.photos.length?s.put(r):s.delete(r.date);
+  t.oncomplete=()=>{$('status').textContent='已自动保存';drawCal()};
+  t.onabort=()=>{$('status').textContent='保存失败！请检查手机存储空间，并先复制文字。'};
+}
+function show(k){
+  cur=k;month=parse(k);const r=rec(k);
+  $('title').textContent=parse(k).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  $('text').value=r.text;$('status').textContent='';drawPhotos();drawCal();
+}
+function drawPhotos(){
+  $('photos').replaceChildren(...rec(cur).photos.map((src,i)=>{
+    const im=new Image();im.src=src;im.alt='照片'+(i+1);
+    im.onclick=()=>{shown=i;$('big').src=src;$('view').showModal()};return im}));
+}
+function drawCal(){
+  const y=month.getFullYear(),m=month.getMonth();$('month').textContent=`${y}年${m+1}月`;
+  const cells=[...'日一二三四五六'].map(x=>Object.assign(document.createElement('div'),{textContent:x}));
+  for(let i=0;i<new Date(y,m,1).getDay();i++)cells.push(document.createElement('div'));
+  for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
+    const k=key(new Date(y,m,d,12)),b=document.createElement('button');b.textContent=d;
+    b.className=(data.has(k)&&(data.get(k).text||data.get(k).photos.length)?'has ':'')+(k===cur?'on':'');
+    b.onclick=()=>{show(k);$('calBox').hidden=true};cells.push(b)}
+  $('cal').replaceChildren(...cells);
+}
+const move=n=>{const d=parse(cur);d.setDate(d.getDate()+n);show(key(d))};
+$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('today').onclick=()=>show(key(new Date()));
+$('calBtn').onclick=()=>$('calBox').hidden=!$('calBox').hidden;
+$('pm').onclick=()=>{month.setDate(1);month.setMonth(month.getMonth()-1);drawCal()};
+$('nm').onclick=()=>{month.setDate(1);month.setMonth(month.getMonth()+1);drawCal()};
+$('text').oninput=e=>save({...rec(cur),text:e.target.value});
+const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82))};
+  im.onerror=no;im.src=u});
+$('file').onchange=async e=>{const day=cur;
+  for(const f of [...e.target.files]){
+    try{const p=await shrink(f),r=rec(day);save({...r,photos:[...r.photos,p]});if(day===cur)drawPhotos()}
+    catch{alert('无法读取这张照片：'+f.name)}}
+  e.target.value=''};
+$('close').onclick=()=>$('view').close();
+$('del').onclick=()=>{if(!confirm('删除这张照片？'))return;const r=rec(cur);save({...r,photos:r.photos.filter((_,i)=>i!==shown)});drawPhotos();$('view').close()};
+$('exp').onclick=()=>{
+  const entries=[...data.values()].filter(r=>r.text||r.photos.length);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'diary',version:1,entries})],{type:'application/json'}));
+  a.download=`日记备份-${key(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+$('imp').onchange=async e=>{
+  try{const j=JSON.parse(await e.target.files[0].text());
+    const ok=j.app==='diary'&&Array.isArray(j.entries)&&j.entries.every(r=>/^\d{4}-\d\d-\d\d$/.test(r.date)&&typeof r.text==='string'&&Array.isArray(r.photos)&&r.photos.every(p=>String(p).startsWith('data:image/')));
+    if(!ok)throw 0;
+    if(confirm(`恢复 ${j.entries.length} 篇日记？同一天的现有内容会被备份覆盖。`)){
+      const t=db.transaction('e','readwrite');j.entries.forEach(r=>t.objectStore('e').put(r));
+      t.oncomplete=()=>{j.entries.forEach(r=>data.set(r.date,r));show(cur);$('status').textContent='备份已恢复'};
+      t.onabort=()=>alert('恢复失败，原有日记没有改动。请检查存储空间。')}
+  }catch{alert('这不是有效的日记备份文件。')}
+  e.target.value=''};
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!db)return;const t=key(new Date());if(t!==lastToday){lastToday=t;show(t)}});
+function fail(){$('status').textContent='这种打开方式无法保存日记。请按说明用网址打开。'}
+try{
+  const q=indexedDB.open('diary',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('e',{keyPath:'date'});
+  q.onerror=fail;
+  q.onsuccess=()=>{db=q.result;const g=db.transaction('e').objectStore('e').getAll();
+    g.onsuccess=()=>{g.result.forEach(r=>data.set(r.date,r));show(cur);$('text').disabled=false}};
+}catch{fail()}
+navigator.storage?.persist?.();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script></body></html>
