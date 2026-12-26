@@ -20,9 +20,12 @@ textarea{display:block;width:100%;min-height:45vh;margin:10px 0 4px;padding:0 12
 #cal button{padding:4px 0}#cal .has{border:2px solid var(--red);font-weight:700}
 dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:96vw}dialog img{max-width:100%;max-height:75vh;display:block}
 [hidden]{display:none!important}
-</style></head><body><main>
+#lock{text-align:center;padding:20vh 16px}input[type=password]{font:inherit;padding:8px;margin:4px 0}
+</style></head><body><div id="lock" hidden><form id="lf"><h1>我的日记</h1><p>请输入密码</p><input id="lp" type="password" autocomplete="current-password"> <button>打开</button><p id="le" role="alert"></p></form></div>
+<dialog id="pw"><form id="pf"><p>新密码（至少4位；两格留空＝取消密码）</p><input id="p1" type="password" autocomplete="new-password"><br><input id="p2" type="password" autocomplete="new-password" placeholder="再输一次"><p id="pe" role="alert"></p><button>保存</button> <button type="button" id="px">返回</button></form></dialog>
+<main>
 <header><button id="prev" aria-label="前一天">‹</button><h1 id="title"></h1><button id="next" aria-label="后一天">›</button></header>
-<div class="row"><button id="today">今天</button><button id="calBtn">日历</button></div>
+<div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="setpw">密码</button></div>
 <section id="calBox" hidden>
 <header><button id="pm" aria-label="上个月">‹</button><h1 id="month"></h1><button id="nm" aria-label="下个月">›</button></header>
 <div id="cal"></div></section>
@@ -111,4 +114,21 @@ try{
 }catch{fail()}
 navigator.storage?.persist?.();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+const PK='diary-pw';
+const hash=async(p,salt)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p)))].join(',');
+const saved=()=>JSON.parse(localStorage.getItem(PK)||'null');
+function lock(){if(!saved())return;$('view').close();$('pw').close();document.querySelector('main').hidden=true;$('lock').hidden=false;$('lp').value=''}
+$('lf').onsubmit=async e=>{e.preventDefault();const s=saved();
+  if(s&&await hash($('lp').value,s.salt)!==s.hash){$('le').textContent='密码不对';return}
+  $('le').textContent='';$('lock').hidden=true;document.querySelector('main').hidden=false};
+$('setpw').onclick=()=>{$('pf').reset();$('pe').textContent='';$('pw').showModal()};
+$('px').onclick=()=>$('pw').close();
+$('pf').onsubmit=async e=>{e.preventDefault();const a=$('p1').value;
+  if(a!==$('p2').value||(a&&a.length<4)){$('pe').textContent='两次要一致，且至少4位';return}
+  if(a){const salt=String(crypto.getRandomValues(new Uint32Array(2)));localStorage.setItem(PK,JSON.stringify({salt,hash:await hash(a,salt)}))}
+  else localStorage.removeItem(PK);
+  $('pw').close();$('status').textContent=a?'密码已设置':'密码已取消'};
+let away=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)lock()});
+lock();
 </script></body></html>
