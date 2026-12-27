@@ -21,11 +21,13 @@ textarea{display:block;width:100%;min-height:45vh;margin:10px 0 4px;padding:0 12
 dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:96vw}dialog img{max-width:100%;max-height:75vh;display:block}
 [hidden]{display:none!important}
 #lock{text-align:center;padding:20vh 16px}input[type=password]{font:inherit;padding:8px;margin:4px 0}
+#q{width:100%;font:inherit;padding:8px}#cal button.hit{background:#ffd54f;color:#1d2533;font-weight:700}
 </style></head><body><div id="lock" hidden><form id="lf"><h1>我的日记</h1><p>请输入密码</p><input id="lp" type="password" autocomplete="current-password"> <button>打开</button><p id="le" role="alert"></p></form></div>
 <dialog id="pw"><form id="pf"><p>新密码（至少4位；两格留空＝取消密码）</p><input id="p1" type="password" autocomplete="new-password"><br><input id="p2" type="password" autocomplete="new-password" placeholder="再输一次"><p id="pe" role="alert"></p><button>保存</button> <button type="button" id="px">返回</button></form></dialog>
 <main>
 <header><button id="prev" aria-label="前一天">‹</button><h1 id="title"></h1><button id="next" aria-label="后一天">›</button></header>
 <div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="setpw">密码</button></div>
+<div class="row"><input id="q" type="search" placeholder="搜索日记内容" aria-label="搜索日记内容"></div><div id="found" class="row" role="status"></div>
 <section id="calBox" hidden>
 <header><button id="pm" aria-label="上个月">‹</button><h1 id="month"></h1><button id="nm" aria-label="下个月">›</button></header>
 <div id="cal"></div></section>
@@ -67,7 +69,7 @@ function drawCal(){
   for(let i=0;i<new Date(y,m,1).getDay();i++)cells.push(document.createElement('div'));
   for(let d=1;d<=new Date(y,m+1,0).getDate();d++){
     const k=key(new Date(y,m,d,12)),b=document.createElement('button');b.textContent=d;
-    b.className=(data.has(k)&&(data.get(k).text||data.get(k).photos.length)?'has ':'')+(k===cur?'on':'');
+    b.className=(hit(data.get(k))?'hit ':'')+(data.has(k)&&(data.get(k).text||data.get(k).photos.length)?'has ':'')+(k===cur?'on':'');
     b.onclick=()=>{show(k);$('calBox').hidden=true};cells.push(b)}
   $('cal').replaceChildren(...cells);
 }
@@ -131,4 +133,15 @@ $('pf').onsubmit=async e=>{e.preventDefault();const a=$('p1').value;
 let away=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)lock()});
 lock();
+const word=()=>$('q').value.trim().toLowerCase();
+function hit(r){return !!(r&&word()&&r.text.toLowerCase().includes(word()))}
+$('q').oninput=()=>{
+  const dates=[...data.values()].filter(hit).map(r=>r.date).sort().reverse(),months=new Map();
+  dates.forEach(k=>months.set(k.slice(0,7),(months.get(k.slice(0,7))||0)+1));
+  const go=m=>{month=parse(m+'-01');$('calBox').hidden=false;drawCal()};
+  const info=Object.assign(document.createElement('div'),{textContent:!word()?'':dates.length?`找到 ${dates.length} 天（黄色日期）。点月份查看：`:'没有找到'});
+  info.style.width='100%';
+  $('found').replaceChildren(info,...[...months].map(([m,n])=>Object.assign(document.createElement('button'),{textContent:`${+m.slice(0,4)}年${+m.slice(5)}月（${n}天）`,onclick:()=>go(m)})));
+  if(dates.length)go(dates[0].slice(0,7));else drawCal();
+};
 </script></body></html>
