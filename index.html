@@ -37,7 +37,7 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 .book svg{width:210px;filter:drop-shadow(0 0 14px #f4d58d99)}
 #lock h1{white-space:nowrap;font:400 clamp(44px,15vw,66px)/1.4 'Long Cang','Kaiti SC',cursive;letter-spacing:2px;color:#ffe6a3;text-shadow:0 0 18px #f4d58d77}.motto{font:26px/1.5 'Long Cang','Kaiti SC',cursive}
 #lock .go{background:#f4d58d;color:#1c2640;font:24px/1.4 'Long Cang',cursive}#setpw,#lock small{color:#c9d3f0}
-#nts{max-width:640px;margin:auto;padding:14px}#kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#kinds button.on{background:var(--blue);color:var(--on)}#nd,#nt{font:inherit;width:100%;padding:8px;margin-bottom:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}#rpt{max-width:640px;margin:auto;padding:14px}
+#nts{max-width:640px;margin:auto;padding:14px}#kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#nt{min-height:44px;height:44px;line-height:26px;background-image:none;resize:none;border:1px solid var(--line)}#ndl{display:inline-block;margin-bottom:8px;min-width:12em}#ndl[hidden]{display:none}#nlist .c{display:grid;grid-template-columns:minmax(0,1fr) 8.4em;column-gap:.5em}#nlist .c.one{grid-template-columns:minmax(0,1fr)}#nlist .tx{grid-column:auto}#kinds button.on{background:var(--blue);color:var(--on)}#nd,#nt{font:inherit;width:100%;padding:8px;margin-bottom:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}#rpt{max-width:640px;margin:auto;padding:14px}
 #tags{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}#tags button{padding:4px 0;font-size:15px;white-space:nowrap}
 #tags button.on{background:var(--blue);color:var(--on)}
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.d{position:relative;display:block;padding:8px;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:15px}.d input{position:absolute;inset:0;width:100%;opacity:0}
@@ -71,8 +71,8 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <div id="nts" hidden>
 <button id="nback" type="button">‹ 返回</button>
 <div id="kinds"></div>
-<label class="d"><span id="nds"></span><input id="nd" type="date" aria-label="日期"></label><br>
-<textarea id="nt" rows="2" aria-label="备注内容"></textarea>
+<label class="d" id="ndl"><span id="nds"></span><input id="nd" type="date" aria-label="日期"></label><br>
+<textarea id="nt" rows="1" aria-label="备注内容"></textarea>
 <div class="mid"><button id="nadd" type="button" class="ok" aria-label="记下">✓</button></div>
 <div id="nlist"></div>
 </div>
@@ -223,22 +223,24 @@ $('tagBtn').onclick=()=>{if(!db||$('text').disabled)return;year=+cur.slice(0,4);
 $('back').onclick=$('nback').onclick=()=>history.back();
 const KINDS=['生日','纪念日','其他'],HINT={'生日':'谁的生日','纪念日':'什么纪念日','其他':'要记的事'};
 let kind=KINDS[0],editing=null;
-function noteState(){$('nds').textContent=$('nd').value?ymd($('nd').value):'点这里选日期';$('nadd').disabled=!$('nt').value.trim()||!$('nd').value}
+function noteState(){$('nds').textContent=$('nd').value?ymd($('nd').value):'点这里选日期';$('ndl').hidden=kind==='其他';$('nadd').disabled=!$('nt').value.trim()||(kind!=='其他'&&!$('nd').value);grow()}
+function grow(){const t=$('nt');t.style.height='44px';if(t.scrollHeight>44)t.style.height=t.scrollHeight+2+'px'}
 function clearNote(){editing=null;$('nt').value='';$('nd').value='';noteState()}
 function drawNotes(){
   $('kinds').replaceChildren(...KINDS.map(k=>Object.assign(document.createElement('button'),{type:'button',textContent:k,className:k===kind?'on':'',onclick:()=>{kind=k;clearNote();drawNotes()}})));
   $('nt').placeholder=HINT[kind];
-  const items=[...data.values()].flatMap(r=>(r.events||[]).filter(x=>x.tag===kind).map(x=>({x,date:r.date}))).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
+  const items=[...data.values()].flatMap(r=>(r.events||[]).filter(x=>x.tag===kind).map(x=>({x,date:r.date}))).sort((a,b)=>kind==='其他'?a.x.id-b.x.id:a.date.slice(5).localeCompare(b.date.slice(5)));
   $('nlist').replaceChildren(...items.map(o=>{const d=document.createElement('div');d.className='ev';
-    const c=document.createElement('div');c.className='c range';
-    c.append(Object.assign(document.createElement('span'),{className:'dt',textContent:ymd(o.date)}),Object.assign(document.createElement('span'),{className:'tx',textContent:o.x.text}));
+    const c=document.createElement('div');c.className='c'+(kind==='其他'?' one':'');
+    c.append(Object.assign(document.createElement('span'),{className:'tx',textContent:o.x.text}));
+    if(kind!=='其他')c.append(Object.assign(document.createElement('span'),{className:'dt',textContent:ymd(o.date)}));
     const e=Object.assign(document.createElement('button'),{type:'button',textContent:'✎',onclick:()=>{editing={day:o.date,id:o.x.id};$('nd').value=o.date;$('nt').value=o.x.text;noteState();scrollTo(0,0)}});
     const del=Object.assign(document.createElement('button'),{type:'button',textContent:'×',onclick:()=>{if(!confirm('删除这一条？'))return;const r=rec(o.date);save({...r,events:r.events.filter(x=>x.id!==o.x.id)},()=>{clearNote();drawNotes()})}});
     e.setAttribute('aria-label','修改');del.setAttribute('aria-label','删除');d.append(c,e,del);return d}));
 }
-$('noteBtn').onclick=()=>{if(!db||$('text').disabled)return;clearNote();drawNotes();document.querySelector('main').hidden=true;$('nts').hidden=false;scrollTo(0,0);history.pushState({n:1},'')};
+$('noteBtn').onclick=()=>{if(!db||$('text').disabled)return;document.querySelector('main').hidden=true;$('nts').hidden=false;clearNote();drawNotes();scrollTo(0,0);history.pushState({n:1},'')};
 $('nt').oninput=noteState;$('nd').onchange=noteState;$('nd').onclick=()=>{try{$('nd').showPicker()}catch{}};
-$('nadd').onclick=()=>{const text=$('nt').value.trim(),day=$('nd').value,old=editing;if(!text||!day)return;$('nadd').disabled=true;
+$('nadd').onclick=()=>{const n=new Date(),old=editing,text=$('nt').value.trim(),day=kind==='其他'?(old?old.day:`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`):$('nd').value;if(!text||!day)return;$('nadd').disabled=true;
   const id=old?old.id:Date.now(),r=rec(day),ev={id,tag:kind,text},list=(r.events||[]).filter(x=>x.id!==id);
   save({...r,events:[...list,ev]},()=>{const done=()=>{clearNote();drawNotes()};
     if(old&&old.day!==day){const o=rec(old.day);save({...o,events:o.events.filter(x=>x.id!==id)},done)}else done()})};
