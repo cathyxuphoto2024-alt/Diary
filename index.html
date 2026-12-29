@@ -2,7 +2,10 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>我的日记</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2f4a7a">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Long+Cang&display=swap">
+<meta name="claude:search" content="一个中文日记本样板：有封面和密码锁，可按日期写日记、添加照片、搜索文字、备份恢复。">
+<meta name="theme-color" content="#2f4a7a">
 <style>
 :root{color-scheme:light dark;--bg:#eef1f5;--paper:#fff;--ink:#1d2533;--blue:#2f4a7a;--on:#fff;--line:#d3dbe8;--red:#b23a48}
 @media(prefers-color-scheme:dark){:root{--bg:#141923;--paper:#1c2331;--ink:#e6eaf2;--blue:#9db8ea;--on:#141923;--line:#323d52;--red:#ef8b96}}
@@ -22,12 +25,31 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 [hidden]{display:none!important}
 #lock{text-align:center;padding:20vh 16px}input[type=password]{font:inherit;padding:8px;margin:4px 0}
 #q{width:100%;font:inherit;padding:8px}#cal button.hit{background:#ffd54f;color:#1d2533;font-weight:700}
-</style></head><body><div id="lock" hidden><form id="lf"><h1>我的日记</h1><p>请输入密码</p><input id="lp" type="password" autocomplete="current-password"> <button>打开</button><p id="le" role="alert"></p></form></div>
+#lock{position:fixed;inset:0;z-index:5;overflow:auto;background:radial-gradient(circle at 50% 20%,#3d568c,#141c33 75%);color:#f6ecd2;text-align:center;padding:24px}
+#lf{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:20px}
+.book{margin:auto 0;width:100%;max-width:330px;padding:36px 18px;border:1px solid #f4d58d;outline:1px solid #f4d58d66;outline-offset:7px;border-radius:165px 165px 14px 14px}
+#lock h1{color:#f4d58d;font:600 38px/1.5 "Kaiti SC",STKaiti,serif;letter-spacing:8px;margin:8px 0 0}.motto{margin:0 0 24px;font-family:"Kaiti SC",STKaiti,serif;letter-spacing:3px}
+#lp{display:block;margin:0 auto 14px;width:150px;padding:4px;text-align:center;letter-spacing:4px;background:transparent;color:#f6ecd2;border:0;border-bottom:1px solid #f4d58d;border-radius:0}#lp::placeholder{color:#f6ecd299}
+#lock .go{background:#f4d58d;color:#1c2640;border:0;border-radius:30px;padding:6px 30px}#setpw{background:none;border:0;color:#f6ecd2aa;font-size:14px}
+#lock small{max-width:330px}
+#lock{background:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent) 0 0/110px 130px,radial-gradient(1px 1px at 70px 90px,#cfe0ff,transparent) 0 0/90px 110px,radial-gradient(2px 2px at 130px 60px,#ffe9a8,transparent) 0 0/190px 210px,radial-gradient(ellipse at 70% 15%,#34518f,transparent 60%),linear-gradient(#0b1230,#1b2a57);color:#f6ecd2}
+.br{display:none}.book{border:0;outline:0;border-radius:0;background:none;box-shadow:none}
+.book svg{width:210px;filter:drop-shadow(0 0 14px #f4d58d99)}
+#lock h1{white-space:nowrap;font:400 clamp(44px,15vw,66px)/1.4 'Long Cang','Kaiti SC',cursive;letter-spacing:2px;color:#ffe6a3;text-shadow:0 0 18px #f4d58d77}.motto{font:26px/1.5 'Long Cang','Kaiti SC',cursive}
+#lock .go{background:#f4d58d;color:#1c2640;font:24px/1.4 'Long Cang',cursive}#setpw,#lock small{color:#c9d3f0}
+</style></head><body><div id="lock"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="-20 -20 40 40"><g fill="#f6a6bb"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/></g><circle r="4" fill="#ffe29a"/></symbol></svg>
+<svg class="br a" viewBox="0 0 160 130" aria-hidden="true"><path d="M0 14Q70 20 150 80M60 30Q75 70 66 108" stroke="#8a5a55" stroke-width="3" fill="none"/><use href="#fl" x="8" y="0" width="46" height="46"/><use href="#fl" x="64" y="24" width="36" height="36"/><use href="#fl" x="128" y="64" width="28" height="28"/><use href="#fl" x="48" y="90" width="34" height="34"/></svg>
+<svg class="br b" viewBox="0 0 160 130" aria-hidden="true"><path d="M0 14Q70 20 150 80" stroke="#8a5a55" stroke-width="3" fill="none"/><use href="#fl" x="10" y="0" width="42" height="42"/><use href="#fl" x="76" y="30" width="30" height="30"/><use href="#fl" x="130" y="68" width="24" height="24"/></svg>
+<form id="lf"><div class="book">
+<svg viewBox="0 0 120 70" width="120" aria-hidden="true"><path d="M70 8a27 27 0 1 0 20 45A30 30 0 0 1 70 8z" fill="#efbd5c"/><g fill="#efbd5c"><circle cx="24" cy="18" r="2"/><circle cx="100" cy="24" r="3"/><circle cx="36" cy="50" r="1.5"/></g></svg>
+<h1>我的日记</h1><p class="motto">把今天，轻轻收好</p>
+<input id="lp" type="password" autocomplete="current-password" placeholder="密码" aria-label="密码"><button class="go">打开</button><p id="le" role="alert"></p><button type="button" id="setpw">设置密码</button></div>
+<small>日记只保存在这台手机的浏览器里，不会上传。清除浏览器数据会删掉日记，请定期导出备份。</small></form></div>
 <dialog id="pw"><form id="pf"><p>新密码（至少4位；两格留空＝取消密码）</p><input id="p1" type="password" autocomplete="new-password"><br><input id="p2" type="password" autocomplete="new-password" placeholder="再输一次"><p id="pe" role="alert"></p><button>保存</button> <button type="button" id="px">返回</button></form></dialog>
 <main>
 <header><button id="prev" aria-label="前一天">‹</button><h1 id="title"></h1><button id="next" aria-label="后一天">›</button></header>
-<div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="setpw">密码</button></div>
-<div class="row"><input id="q" type="search" placeholder="搜索日记内容" aria-label="搜索日记内容"></div><div id="found" class="row" role="status"></div>
+<div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="find" type="button" aria-label="搜索">🔍</button></div>
+<div class="row" id="qrow" hidden><input id="q" type="search" placeholder="搜索日记内容" aria-label="搜索日记内容"></div><div id="found" class="row" role="status"></div>
 <section id="calBox" hidden>
 <header><button id="pm" aria-label="上个月">‹</button><h1 id="month"></h1><button id="nm" aria-label="下个月">›</button></header>
 <div id="cal"></div></section>
@@ -37,7 +59,6 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <div id="photos"></div>
 <hr>
 <div class="row"><button id="exp">导出备份</button><label class="btn">恢复备份<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
-<small>日记只保存在这台手机的浏览器里，不会上传。清除浏览器数据会删掉日记，请定期导出备份。</small>
 <dialog id="view"><img id="big" alt="照片"><div class="row"><button id="close">关闭</button><button id="del">删除照片</button></div></dialog>
 </main>
 <script>
@@ -55,7 +76,7 @@ function save(r){
 }
 function show(k){
   cur=k;month=parse(k);const r=rec(k);
-  $('title').textContent=parse(k).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  $('title').textContent=parse(k).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})+'，'+parse(k).toLocaleDateString('zh-CN',{weekday:'short'});
   $('text').value=r.text;$('status').textContent='';drawPhotos();drawCal();
 }
 function drawPhotos(){
@@ -115,23 +136,24 @@ try{
     g.onsuccess=()=>{g.result.forEach(r=>data.set(r.date,r));show(cur);$('text').disabled=false}};
 }catch{fail()}
 navigator.storage?.persist?.();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+
 const PK='diary-pw';
 const hash=async(p,salt)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p)))].join(',');
 const saved=()=>JSON.parse(localStorage.getItem(PK)||'null');
-function lock(){if(!saved())return;$('view').close();$('pw').close();document.querySelector('main').hidden=true;$('lock').hidden=false;$('lp').value=''}
+function lock(){$('lp').hidden=!saved();$('setpw').textContent=saved()?'修改密码':'设置密码';$('view').close();$('pw').close();document.querySelector('main').hidden=true;$('lock').hidden=false;$('lp').value=''}
 $('lf').onsubmit=async e=>{e.preventDefault();const s=saved();
   if(s&&await hash($('lp').value,s.salt)!==s.hash){$('le').textContent='密码不对';return}
   $('le').textContent='';$('lock').hidden=true;document.querySelector('main').hidden=false};
-$('setpw').onclick=()=>{$('pf').reset();$('pe').textContent='';$('pw').showModal()};
+$('setpw').onclick=async()=>{const s=saved();if(s&&await hash($('lp').value,s.salt)!==s.hash){$('le').textContent='请先输入现在的密码';return}$('le').textContent='';$('pf').reset();$('pe').textContent='';$('pw').showModal()};
 $('px').onclick=()=>$('pw').close();
 $('pf').onsubmit=async e=>{e.preventDefault();const a=$('p1').value;
   if(a!==$('p2').value||(a&&a.length<4)){$('pe').textContent='两次要一致，且至少4位';return}
   if(a){const salt=String(crypto.getRandomValues(new Uint32Array(2)));localStorage.setItem(PK,JSON.stringify({salt,hash:await hash(a,salt)}))}
   else localStorage.removeItem(PK);
-  $('pw').close();$('status').textContent=a?'密码已设置':'密码已取消'};
+  $('pw').close();lock();$('le').textContent=a?'密码已设置':'密码已取消'};
+$('find').onclick=()=>{const r=$('qrow');r.hidden=!r.hidden;if(r.hidden){$('q').value='';$('q').oninput()}else $('q').focus()};
 let away=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>60000)lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(saved()&&away&&Date.now()-away>60000)lock()});
 lock();
 const word=()=>$('q').value.trim().toLowerCase();
 function hit(r){return !!(r&&word()&&r.text.toLowerCase().includes(word()))}
@@ -144,4 +166,5 @@ $('q').oninput=()=>{
   $('found').replaceChildren(info,...[...months].map(([m,n])=>Object.assign(document.createElement('button'),{textContent:`${+m.slice(0,4)}年${+m.slice(5)}月（${n}天）`,onclick:()=>go(m)})));
   if(dates.length)go(dates[0].slice(0,7));else drawCal();
 };
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script></body></html>
