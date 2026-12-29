@@ -37,14 +37,13 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 .book svg{width:210px;filter:drop-shadow(0 0 14px #f4d58d99)}
 #lock h1{white-space:nowrap;font:400 clamp(44px,15vw,66px)/1.4 'Long Cang','Kaiti SC',cursive;letter-spacing:2px;color:#ffe6a3;text-shadow:0 0 18px #f4d58d77}.motto{font:26px/1.5 'Long Cang','Kaiti SC',cursive}
 #lock .go{background:#f4d58d;color:#1c2640;font:24px/1.4 'Long Cang',cursive}#setpw,#lock small{color:#c9d3f0}
-#rpt{max-width:640px;margin:auto;padding:14px}
+#nts{max-width:640px;margin:auto;padding:14px}#kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#kinds button.on{background:var(--blue);color:var(--on)}#nd,#nt{font:inherit;width:100%;padding:8px;margin-bottom:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}#rpt{max-width:640px;margin:auto;padding:14px}
 #tags{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}#tags button{padding:4px 0;font-size:15px;white-space:nowrap}
 #tags button.on{background:var(--blue);color:var(--on)}
-#ed{font:inherit;width:100%;padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}
-#et{min-height:96px}.mid{text-align:center}#add{font-size:15px;min-height:38px;padding:4px 22px}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.d{position:relative;display:block;padding:8px;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:15px}.d input{position:absolute;inset:0;width:100%;opacity:0}
+#et{min-height:96px}.mid{text-align:center}#add,#undo,.ok{font-size:20px;min-width:56px;min-height:40px;padding:2px 12px}button:disabled{color:#999;background:var(--bg);opacity:.5}
 #list h3{font:italic 700 17px/1.6 "Noto Serif CJK SC","Kaiti SC",serif;color:var(--blue);border-bottom:1px solid var(--line);margin:16px 0 6px}
-.ev{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.ev p{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ev button{min-height:32px;padding:0 10px;font-size:14px}
-@media print{:root{--bg:#fff;--paper:#fff;--ink:#000;--blue:#2f4a7a;--line:#ccc}.no-print,.ev button,#lock,main{display:none!important}.ev{break-inside:avoid}#list h3{break-after:avoid}}
+.ev{display:flex;gap:6px;align-items:flex-start;margin:6px 0;font-size:16px}.ev .c{flex:1;min-width:0;display:grid;grid-template-columns:4.6em minmax(0,1fr);column-gap:.5em}.ev .dt{white-space:nowrap}.ev .tx{grid-column:2;white-space:pre-wrap;overflow-wrap:anywhere}.ev .range .dt{grid-column:1/-1}.ev button{min-height:28px;padding:0 8px;font-size:14px}
 </style></head><body><div id="lock"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="-20 -20 40 40"><g fill="#f6a6bb"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/></g><circle r="4" fill="#ffe29a"/></symbol></svg>
 <svg class="br a" viewBox="0 0 160 130" aria-hidden="true"><path d="M0 14Q70 20 150 80M60 30Q75 70 66 108" stroke="#8a5a55" stroke-width="3" fill="none"/><use href="#fl" x="8" y="0" width="46" height="46"/><use href="#fl" x="64" y="24" width="36" height="36"/><use href="#fl" x="128" y="64" width="28" height="28"/><use href="#fl" x="48" y="90" width="34" height="34"/></svg>
 <svg class="br b" viewBox="0 0 160 130" aria-hidden="true"><path d="M0 14Q70 20 150 80" stroke="#8a5a55" stroke-width="3" fill="none"/><use href="#fl" x="10" y="0" width="42" height="42"/><use href="#fl" x="76" y="30" width="30" height="30"/><use href="#fl" x="130" y="68" width="24" height="24"/></svg>
@@ -56,7 +55,7 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <dialog id="pw"><form id="pf"><p>新密码（至少4位；两格留空＝取消密码）</p><input id="p1" type="password" autocomplete="new-password"><br><input id="p2" type="password" autocomplete="new-password" placeholder="再输一次"><p id="pe" role="alert"></p><button>保存</button> <button type="button" id="px">返回</button></form></dialog>
 <main>
 <header><button id="prev" aria-label="前一天">‹</button><h1 id="title"></h1><button id="next" aria-label="后一天">›</button></header>
-<div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="find" type="button" aria-label="搜索">🔍</button><button id="tagBtn" type="button" aria-label="年报">🏷️</button></div>
+<div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="find" type="button" aria-label="搜索">🔍</button><button id="tagBtn" type="button" aria-label="年报">🏷️</button><button id="noteBtn" type="button" aria-label="备注">📌</button></div>
 <div class="row" id="qrow" hidden><input id="q" type="search" placeholder="搜索日记内容" aria-label="搜索日记内容"></div><div id="found" class="row" role="status"></div>
 <section id="calBox" hidden>
 <header><button id="pm" aria-label="上个月">‹</button><h1 id="month"></h1><button id="nm" aria-label="下个月">›</button></header>
@@ -69,18 +68,26 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <div class="row"><button id="exp">导出备份</button><label class="btn">恢复备份<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
 <dialog id="view"><img id="big" alt="照片"><div class="row"><button id="close">关闭</button><button id="del">删除照片</button></div></dialog>
 </main>
+<div id="nts" hidden>
+<button id="nback" type="button">‹ 返回</button>
+<div id="kinds"></div>
+<label class="d"><span id="nds"></span><input id="nd" type="date" aria-label="日期"></label><br>
+<textarea id="nt" rows="2" aria-label="备注内容"></textarea>
+<div class="mid"><button id="nadd" type="button" class="ok" aria-label="记下">✓</button></div>
+<div id="nlist"></div>
+</div>
 <div id="rpt" hidden>
 <div class="no-print">
 <button id="back" type="button">‹ 返回</button>
 <div id="tags"></div>
-<input id="ed" type="date" aria-label="事件日期">
+<div class="dates"><label class="d"><span id="eds"></span><input id="ed" type="date" aria-label="事件日期"></label><label class="d"><span id="ees"></span><input id="ee" type="date" aria-label="结束日期（可不填）"></label></div>
 <textarea id="et" placeholder="写下这件事……" aria-label="事件内容"></textarea>
-<div class="mid"><button id="add" type="button">记下</button></div>
-<div id="msg" class="mid" role="status"></div>
+<div class="mid"><button id="add" type="button" aria-label="记下">✓</button> <button id="undo" type="button" aria-label="撤销">↶</button></div>
+<div id="msg" class="mid" role="alert"></div>
 </div>
 <header><button id="py" class="no-print" aria-label="上一年">‹</button><h1 id="ryear"></h1><button id="ny" class="no-print" aria-label="下一年">›</button></header>
 <div id="list"></div>
-<div class="mid no-print"><button id="print" type="button">打印 / 存为PDF</button></div>
+<div class="mid no-print"><button id="doc" type="button">导出文档（Word）</button></div>
 </div>
 <script>
 const $=id=>document.getElementById(id),data=new Map();
@@ -161,7 +168,7 @@ navigator.storage?.persist?.();
 const PK='diary-pw';
 const hash=async(p,salt)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p)))].join(',');
 const saved=()=>JSON.parse(localStorage.getItem(PK)||'null');
-function lock(){$('lp').hidden=!saved();$('setpw').textContent=saved()?'修改密码':'设置密码';$('view').close();$('pw').close();document.querySelector('main').hidden=true;$('rpt').hidden=true;$('lock').hidden=false;$('lp').value=''}
+function lock(){$('lp').hidden=!saved();$('setpw').textContent=saved()?'修改密码':'设置密码';$('view').close();$('pw').close();document.querySelector('main').hidden=true;$('rpt').hidden=true;$('nts').hidden=true;$('lock').hidden=false;$('lp').value=''}
 $('lf').onsubmit=async e=>{e.preventDefault();const s=saved();
   if(s&&await hash($('lp').value,s.salt)!==s.hash){$('le').textContent='密码不对';return}
   $('le').textContent='';$('lock').hidden=true;document.querySelector('main').hidden=false};
@@ -197,20 +204,89 @@ function drawList(){
     const items=days.flatMap(r=>(r.events||[]).map((x,i)=>({x,i,date:r.date})).filter(o=>o.x.tag===t));
     const h=Object.assign(document.createElement('h3'),{textContent:t});
     return [h,...items.map(o=>{const d=document.createElement('div');d.className='ev';
-      const p=Object.assign(document.createElement('p'),{textContent:`${+o.date.slice(5,7)}月${+o.date.slice(8)}日　${o.x.text}`});
-      const b=Object.assign(document.createElement('button'),{type:'button',textContent:'删除',onclick:()=>{if(!confirm('删除这一条？'))return;const r=rec(o.date);save({...r,events:r.events.filter((_,n)=>n!==o.i)},drawList)}});
-      d.append(p,b);return d})];
+      const c=document.createElement('div');c.className='c'+(o.x.end?' range':'');
+      c.append(Object.assign(document.createElement('span'),{className:'dt',textContent:label(o.date,o.x.end)}),Object.assign(document.createElement('span'),{className:'tx',textContent:o.x.text}));
+      const x=Object.assign(document.createElement('button'),{type:'button',textContent:'×',onclick:()=>{if(!confirm('删除这一条？'))return;const r=rec(o.date);save({...r,events:r.events.filter((_,n)=>n!==o.i)},drawList)}});
+      x.setAttribute('aria-label','删除');d.append(c,x);return d})];
   }));
 }
-function closeReport(){if($('rpt').hidden)return;$('rpt').hidden=true;document.querySelector('main').hidden=false}
-$('tagBtn').onclick=()=>{if(!db||$('text').disabled)return;$('ed').value=cur;year=+cur.slice(0,4);$('msg').textContent='';drawTags();drawList();document.querySelector('main').hidden=true;$('rpt').hidden=false;scrollTo(0,0);history.pushState({r:1},'')};
-$('back').onclick=()=>history.back();
+const md=k=>`${+k.slice(5,7)}月${+k.slice(8)}日`;
+const label=(a,b)=>!b?md(a):a.slice(0,4)===b.slice(0,4)?`${md(a)} - ${md(b)}`:`${md(a)} - ${+b.slice(0,4)}年${md(b)}`;
+const ymd=k=>`${+k.slice(0,4)}年${md(k)}`;
+const DK='diary-draft',done=[];
+function buttons(){const t=$('et').value.trim();$('add').disabled=!t;$('undo').disabled=!!t||!done.length}
+function showDates(){$('eds').textContent=$('ed').value?ymd($('ed').value):'选日期';$('ees').textContent=$('ee').value?'至 '+ymd($('ee').value):'结束日期（可不填）'}
+function keep(){const text=$('et').value;text?localStorage.setItem(DK,JSON.stringify({text,tag,day:$('ed').value,end:$('ee').value})):localStorage.removeItem(DK)}
+function fill(o){$('et').value=o.text;tag=o.tag;$('ed').value=o.day;$('ee').value=o.end||'';drawTags();showDates();buttons();keep()}
+function closeReport(){if($('rpt').hidden&&$('nts').hidden)return;$('rpt').hidden=$('nts').hidden=true;document.querySelector('main').hidden=false}
+$('tagBtn').onclick=()=>{if(!db||$('text').disabled)return;year=+cur.slice(0,4);$('msg').textContent='';fill(JSON.parse(localStorage.getItem(DK)||'null')||{text:'',tag,day:cur});drawList();document.querySelector('main').hidden=true;$('rpt').hidden=false;scrollTo(0,0);history.pushState({r:1},'')};
+$('back').onclick=$('nback').onclick=()=>history.back();
+const KINDS=['生日','纪念日','其他'],HINT={'生日':'谁的生日','纪念日':'什么纪念日','其他':'要记的事'};
+let kind=KINDS[0],editing=null;
+function noteState(){$('nds').textContent=$('nd').value?ymd($('nd').value):'点这里选日期';$('nadd').disabled=!$('nt').value.trim()||!$('nd').value}
+function clearNote(){editing=null;$('nt').value='';$('nd').value='';noteState()}
+function drawNotes(){
+  $('kinds').replaceChildren(...KINDS.map(k=>Object.assign(document.createElement('button'),{type:'button',textContent:k,className:k===kind?'on':'',onclick:()=>{kind=k;clearNote();drawNotes()}})));
+  $('nt').placeholder=HINT[kind];
+  const items=[...data.values()].flatMap(r=>(r.events||[]).filter(x=>x.tag===kind).map(x=>({x,date:r.date}))).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
+  $('nlist').replaceChildren(...items.map(o=>{const d=document.createElement('div');d.className='ev';
+    const c=document.createElement('div');c.className='c range';
+    c.append(Object.assign(document.createElement('span'),{className:'dt',textContent:ymd(o.date)}),Object.assign(document.createElement('span'),{className:'tx',textContent:o.x.text}));
+    const e=Object.assign(document.createElement('button'),{type:'button',textContent:'✎',onclick:()=>{editing={day:o.date,id:o.x.id};$('nd').value=o.date;$('nt').value=o.x.text;noteState();scrollTo(0,0)}});
+    const del=Object.assign(document.createElement('button'),{type:'button',textContent:'×',onclick:()=>{if(!confirm('删除这一条？'))return;const r=rec(o.date);save({...r,events:r.events.filter(x=>x.id!==o.x.id)},()=>{clearNote();drawNotes()})}});
+    e.setAttribute('aria-label','修改');del.setAttribute('aria-label','删除');d.append(c,e,del);return d}));
+}
+$('noteBtn').onclick=()=>{if(!db||$('text').disabled)return;clearNote();drawNotes();document.querySelector('main').hidden=true;$('nts').hidden=false;scrollTo(0,0);history.pushState({n:1},'')};
+$('nt').oninput=noteState;$('nd').onchange=noteState;$('nd').onclick=()=>{try{$('nd').showPicker()}catch{}};
+$('nadd').onclick=()=>{const text=$('nt').value.trim(),day=$('nd').value,old=editing;if(!text||!day)return;$('nadd').disabled=true;
+  const id=old?old.id:Date.now(),r=rec(day),ev={id,tag:kind,text},list=(r.events||[]).filter(x=>x.id!==id);
+  save({...r,events:[...list,ev]},()=>{const done=()=>{clearNote();drawNotes()};
+    if(old&&old.day!==day){const o=rec(old.day);save({...o,events:o.events.filter(x=>x.id!==id)},done)}else done()})};
 addEventListener('popstate',closeReport);
-$('add').onclick=()=>{const text=$('et').value.trim(),day=$('ed').value;
-  if(!text||!day){$('msg').textContent='请选日期并写一点内容';return}
-  const r=rec(day);$('et').value='';
-  save({...r,events:[...(r.events||[]),{tag,text}]},()=>{year=+day.slice(0,4);drawList();$('msg').textContent='已记下'})};
+$('et').oninput=()=>{$('msg').textContent='';buttons();keep()};
+for(const id of ['ed','ee']){$(id).onchange=()=>{showDates();keep()};$(id).onclick=()=>{try{$(id).showPicker()}catch{}}}
+$('add').onclick=()=>{const text=$('et').value.trim(),day=$('ed').value,end=$('ee').value;
+  if(!text)return;
+  if(!day||(end&&end<day)){$('msg').textContent=day?'结束日期不能早于开始日期':'请选日期';return}
+  $('add').disabled=true;
+  const r=rec(day),id=Date.now(),ev={id,tag,text};if(end&&end!==day)ev.end=end;
+  save({...r,events:[...(r.events||[]),ev]},()=>{done.push({day,id});year=+day.slice(0,4);$('et').value='';$('ee').value='';showDates();keep();buttons();drawList()})};
+$('undo').onclick=()=>{const last=done.pop();if(!last)return;const r=rec(last.day),ev=(r.events||[]).find(x=>x.id===last.id);
+  if(!ev){buttons();return}
+  fill({text:ev.text,tag:ev.tag,day:last.day,end:ev.end});
+  save({...r,events:r.events.filter(x=>x!==ev)},()=>{year=+last.day.slice(0,4);drawList()})};
 $('py').onclick=()=>{year--;drawList()};$('ny').onclick=()=>{year++;drawList()};
-$('print').onclick=()=>print();
+const esc=t=>t.replace(/[\x00-\x08\x0b-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0;
+  const crc=b=>{let c=-1;for(const x of b){c^=x;for(let i=0;i<8;i++)c=c>>>1^(c&1?0xedb88320:0)}return(c^-1)>>>0};
+  const head=(sig,size,set)=>{const v=new DataView(new ArrayBuffer(size));v.setUint32(0,sig,true);set(v);return new Uint8Array(v.buffer)};
+  for(const [name,text] of files){const n=enc.encode(name),d=enc.encode(text),c=crc(d);
+    const common=(v,p)=>{v.setUint16(p,20,true);v.setUint16(p+2,0x800,true);v.setUint16(p+8,33,true);v.setUint32(p+10,c,true);v.setUint32(p+14,d.length,true);v.setUint32(p+18,d.length,true);v.setUint16(p+22,n.length,true)};
+    parts.push(head(0x04034b50,30,v=>common(v,4)),n,d);
+    dir.push(head(0x02014b50,46,v=>{v.setUint16(4,20,true);common(v,6);v.setUint32(42,off,true)}),n);
+    off+=30+n.length+d.length}
+  const size=dir.reduce((a,b)=>a+b.length,0);
+  return new Blob([...parts,...dir,head(0x06054b50,22,v=>{v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,size,true);v.setUint32(16,off,true)})],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function para(text,o={}){
+  const rp=`<w:rPr>${o.head?'<w:b/><w:i/>':''}<w:sz w:val="${o.size||24}"/></w:rPr>`;
+  const runs=text.split('\n').map((l,i)=>(i?'<w:br/>':'')+l.split('\t').map((t,j)=>(j?'<w:tab/>':'')+`<w:t xml:space="preserve">${esc(t)}</w:t>`).join('')).join('');
+  return `<w:p><w:pPr>${o.head?'<w:keepNext/>':''}<w:spacing w:before="${o.head?240:0}" w:after="80"/>${o.ind||''}${o.center?'<w:jc w:val="center"/>':''}</w:pPr><w:r>${rp}${runs}</w:r></w:p>`;
+}
+$('doc').onclick=()=>{
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const days=[...data.values()].filter(r=>r.date.startsWith(year+'-')).sort((a,b)=>a.date.localeCompare(b.date));
+  let body=para(year+'年 家庭年报',{size:36,center:true});
+  for(const t of TAGS){body+=para(t,{head:true,size:28});
+    for(const r of days)for(const x of r.events||[]){if(x.tag!==t)continue;
+      const text=x.text.replace(/\t/g,' '),hang='<w:ind w:left="1200" w:hanging="1200"/>',tabs='<w:tabs><w:tab w:val="left" w:pos="1200"/></w:tabs>';
+      body+=x.end?para(label(r.date,x.end),{})+para(text,{ind:'<w:ind w:left="1200"/>'}):para(md(r.date)+'\t'+text,{ind:tabs+hang})}}
+  const x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const blob=zip([
+    ['[Content_Types].xml',x+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels',x+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml',`${x}<w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>`]]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`家庭年报${year}.docx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script></body></html>
