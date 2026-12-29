@@ -37,6 +37,14 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 .book svg{width:210px;filter:drop-shadow(0 0 14px #f4d58d99)}
 #lock h1{white-space:nowrap;font:400 clamp(44px,15vw,66px)/1.4 'Long Cang','Kaiti SC',cursive;letter-spacing:2px;color:#ffe6a3;text-shadow:0 0 18px #f4d58d77}.motto{font:26px/1.5 'Long Cang','Kaiti SC',cursive}
 #lock .go{background:#f4d58d;color:#1c2640;font:24px/1.4 'Long Cang',cursive}#setpw,#lock small{color:#c9d3f0}
+#rpt{max-width:640px;margin:auto;padding:14px}
+#tags{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}#tags button{padding:4px 0;font-size:15px;white-space:nowrap}
+#tags button.on{background:var(--blue);color:var(--on)}
+#ed{font:inherit;width:100%;padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+#et{min-height:96px}.mid{text-align:center}#add{font-size:15px;min-height:38px;padding:4px 22px}
+#list h3{font:italic 700 17px/1.6 "Noto Serif CJK SC","Kaiti SC",serif;color:var(--blue);border-bottom:1px solid var(--line);margin:16px 0 6px}
+.ev{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.ev p{flex:1;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.ev button{min-height:32px;padding:0 10px;font-size:14px}
+@media print{:root{--bg:#fff;--paper:#fff;--ink:#000;--blue:#2f4a7a;--line:#ccc}.no-print,.ev button,#lock,main{display:none!important}.ev{break-inside:avoid}#list h3{break-after:avoid}}
 </style></head><body><div id="lock"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="fl" viewBox="-20 -20 40 40"><g fill="#f6a6bb"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/></g><circle r="4" fill="#ffe29a"/></symbol></svg>
 <svg class="br a" viewBox="0 0 160 130" aria-hidden="true"><path d="M0 14Q70 20 150 80M60 30Q75 70 66 108" stroke="#8a5a55" stroke-width="3" fill="none"/><use href="#fl" x="8" y="0" width="46" height="46"/><use href="#fl" x="64" y="24" width="36" height="36"/><use href="#fl" x="128" y="64" width="28" height="28"/><use href="#fl" x="48" y="90" width="34" height="34"/></svg>
 <svg class="br b" viewBox="0 0 160 130" aria-hidden="true"><path d="M0 14Q70 20 150 80" stroke="#8a5a55" stroke-width="3" fill="none"/><use href="#fl" x="10" y="0" width="42" height="42"/><use href="#fl" x="76" y="30" width="30" height="30"/><use href="#fl" x="130" y="68" width="24" height="24"/></svg>
@@ -48,7 +56,7 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <dialog id="pw"><form id="pf"><p>新密码（至少4位；两格留空＝取消密码）</p><input id="p1" type="password" autocomplete="new-password"><br><input id="p2" type="password" autocomplete="new-password" placeholder="再输一次"><p id="pe" role="alert"></p><button>保存</button> <button type="button" id="px">返回</button></form></dialog>
 <main>
 <header><button id="prev" aria-label="前一天">‹</button><h1 id="title"></h1><button id="next" aria-label="后一天">›</button></header>
-<div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="find" type="button" aria-label="搜索">🔍</button></div>
+<div class="row"><button id="today">今天</button><button id="calBtn">日历</button><button id="find" type="button" aria-label="搜索">🔍</button><button id="tagBtn" type="button" aria-label="年报">🏷️</button></div>
 <div class="row" id="qrow" hidden><input id="q" type="search" placeholder="搜索日记内容" aria-label="搜索日记内容"></div><div id="found" class="row" role="status"></div>
 <section id="calBox" hidden>
 <header><button id="pm" aria-label="上个月">‹</button><h1 id="month"></h1><button id="nm" aria-label="下个月">›</button></header>
@@ -61,18 +69,31 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <div class="row"><button id="exp">导出备份</button><label class="btn">恢复备份<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
 <dialog id="view"><img id="big" alt="照片"><div class="row"><button id="close">关闭</button><button id="del">删除照片</button></div></dialog>
 </main>
+<div id="rpt" hidden>
+<div class="no-print">
+<button id="back" type="button">‹ 返回</button>
+<div id="tags"></div>
+<input id="ed" type="date" aria-label="事件日期">
+<textarea id="et" placeholder="写下这件事……" aria-label="事件内容"></textarea>
+<div class="mid"><button id="add" type="button">记下</button></div>
+<div id="msg" class="mid" role="status"></div>
+</div>
+<header><button id="py" class="no-print" aria-label="上一年">‹</button><h1 id="ryear"></h1><button id="ny" class="no-print" aria-label="下一年">›</button></header>
+<div id="list"></div>
+<div class="mid no-print"><button id="print" type="button">打印 / 存为PDF</button></div>
+</div>
 <script>
 const $=id=>document.getElementById(id),data=new Map();
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const parse=k=>new Date(k+'T12:00:00');
 let db,cur=key(new Date()),lastToday=cur,month=parse(cur),shown=0;
 const rec=k=>data.get(k)||{date:k,text:'',photos:[]};
-function save(r){
+function save(r,done){
   data.set(r.date,r);$('status').textContent='保存中…';
   const t=db.transaction('e','readwrite'),s=t.objectStore('e');
-  r.text||r.photos.length?s.put(r):s.delete(r.date);
-  t.oncomplete=()=>{$('status').textContent='已自动保存';drawCal()};
-  t.onabort=()=>{$('status').textContent='保存失败！请检查手机存储空间，并先复制文字。'};
+  r.text||r.photos.length||r.events?.length?s.put(r):s.delete(r.date);
+  t.oncomplete=()=>{$('status').textContent='已自动保存';drawCal();done?.()};
+  t.onabort=()=>{$('status').textContent=$('msg').textContent='保存失败！请检查手机存储空间，并先复制文字。'};
 }
 function show(k){
   cur=k;month=parse(k);const r=rec(k);
@@ -113,7 +134,7 @@ $('file').onchange=async e=>{const day=cur;
 $('close').onclick=()=>$('view').close();
 $('del').onclick=()=>{if(!confirm('删除这张照片？'))return;const r=rec(cur);save({...r,photos:r.photos.filter((_,i)=>i!==shown)});drawPhotos();$('view').close()};
 $('exp').onclick=()=>{
-  const entries=[...data.values()].filter(r=>r.text||r.photos.length);
+  const entries=[...data.values()].filter(r=>r.text||r.photos.length||r.events?.length);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'diary',version:1,entries})],{type:'application/json'}));
   a.download=`日记备份-${key(new Date())}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 $('imp').onchange=async e=>{
@@ -140,7 +161,7 @@ navigator.storage?.persist?.();
 const PK='diary-pw';
 const hash=async(p,salt)=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p)))].join(',');
 const saved=()=>JSON.parse(localStorage.getItem(PK)||'null');
-function lock(){$('lp').hidden=!saved();$('setpw').textContent=saved()?'修改密码':'设置密码';$('view').close();$('pw').close();document.querySelector('main').hidden=true;$('lock').hidden=false;$('lp').value=''}
+function lock(){$('lp').hidden=!saved();$('setpw').textContent=saved()?'修改密码':'设置密码';$('view').close();$('pw').close();document.querySelector('main').hidden=true;$('rpt').hidden=true;$('lock').hidden=false;$('lp').value=''}
 $('lf').onsubmit=async e=>{e.preventDefault();const s=saved();
   if(s&&await hash($('lp').value,s.salt)!==s.hash){$('le').textContent='密码不对';return}
   $('le').textContent='';$('lock').hidden=true;document.querySelector('main').hidden=false};
@@ -156,7 +177,7 @@ let away=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(saved()&&away&&Date.now()-away>60000)lock()});
 lock();
 const word=()=>$('q').value.trim().toLowerCase();
-function hit(r){return !!(r&&word()&&r.text.toLowerCase().includes(word()))}
+function hit(r){return !!(r&&word()&&[r.text,...(r.events||[]).map(x=>x.text)].join('\n').toLowerCase().includes(word()))}
 $('q').oninput=()=>{
   const dates=[...data.values()].filter(hit).map(r=>r.date).sort().reverse(),months=new Map();
   dates.forEach(k=>months.set(k.slice(0,7),(months.get(k.slice(0,7))||0)+1));
@@ -166,5 +187,30 @@ $('q').oninput=()=>{
   $('found').replaceChildren(info,...[...months].map(([m,n])=>Object.assign(document.createElement('button'),{textContent:`${+m.slice(0,4)}年${+m.slice(5)}月（${n}天）`,onclick:()=>go(m)})));
   if(dates.length)go(dates[0].slice(0,7));else drawCal();
 };
+const TAGS=['旅游','女儿家','大事件','聚会','影视'];
+let tag=TAGS[0],year=new Date().getFullYear();
+function drawTags(){$('tags').replaceChildren(...TAGS.map(t=>Object.assign(document.createElement('button'),{type:'button',textContent:t,className:t===tag?'on':'',onclick:()=>{tag=t;drawTags()}})))}
+function drawList(){
+  $('ryear').textContent=year+'年 家庭年报';
+  const days=[...data.values()].filter(r=>r.date.startsWith(year+'-')).sort((a,b)=>a.date.localeCompare(b.date));
+  $('list').replaceChildren(...TAGS.flatMap(t=>{
+    const items=days.flatMap(r=>(r.events||[]).map((x,i)=>({x,i,date:r.date})).filter(o=>o.x.tag===t));
+    const h=Object.assign(document.createElement('h3'),{textContent:t});
+    return [h,...items.map(o=>{const d=document.createElement('div');d.className='ev';
+      const p=Object.assign(document.createElement('p'),{textContent:`${+o.date.slice(5,7)}月${+o.date.slice(8)}日　${o.x.text}`});
+      const b=Object.assign(document.createElement('button'),{type:'button',textContent:'删除',onclick:()=>{if(!confirm('删除这一条？'))return;const r=rec(o.date);save({...r,events:r.events.filter((_,n)=>n!==o.i)},drawList)}});
+      d.append(p,b);return d})];
+  }));
+}
+function closeReport(){if($('rpt').hidden)return;$('rpt').hidden=true;document.querySelector('main').hidden=false}
+$('tagBtn').onclick=()=>{if(!db||$('text').disabled)return;$('ed').value=cur;year=+cur.slice(0,4);$('msg').textContent='';drawTags();drawList();document.querySelector('main').hidden=true;$('rpt').hidden=false;scrollTo(0,0);history.pushState({r:1},'')};
+$('back').onclick=()=>history.back();
+addEventListener('popstate',closeReport);
+$('add').onclick=()=>{const text=$('et').value.trim(),day=$('ed').value;
+  if(!text||!day){$('msg').textContent='请选日期并写一点内容';return}
+  const r=rec(day);$('et').value='';
+  save({...r,events:[...(r.events||[]),{tag,text}]},()=>{year=+day.slice(0,4);drawList();$('msg').textContent='已记下'})};
+$('py').onclick=()=>{year--;drawList()};$('ny').onclick=()=>{year++;drawList()};
+$('print').onclick=()=>print();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script></body></html>
