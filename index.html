@@ -74,6 +74,7 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <label class="d" id="ndl"><span id="nds"></span><input id="nd" type="date" aria-label="日期"></label><br>
 <textarea id="nt" rows="1" aria-label="备注内容"></textarea>
 <div class="mid"><button id="nadd" type="button" class="ok" aria-label="记下">✓</button></div>
+<div class="mid"><button id="sort" type="button">⇅ 调整顺序</button></div>
 <div id="nlist"></div>
 </div>
 <div id="rpt" hidden>
@@ -222,26 +223,35 @@ function closeReport(){if($('rpt').hidden&&$('nts').hidden)return;$('rpt').hidde
 $('tagBtn').onclick=()=>{if(!db||$('text').disabled)return;year=+cur.slice(0,4);$('msg').textContent='';fill(JSON.parse(localStorage.getItem(DK)||'null')||{text:'',tag,day:cur});drawList();document.querySelector('main').hidden=true;$('rpt').hidden=false;scrollTo(0,0);history.pushState({r:1},'')};
 $('back').onclick=$('nback').onclick=()=>history.back();
 const KINDS=['生日','纪念日','其他'],HINT={'生日':'谁的生日','纪念日':'什么纪念日','其他':'要记的事'};
-let kind=KINDS[0],editing=null;
+let kind=KINDS[0],editing=null,sorting=false;
 function noteState(){$('nds').textContent=$('nd').value?ymd($('nd').value):'点这里选日期';$('ndl').hidden=kind==='其他';$('nadd').disabled=!$('nt').value.trim()||(kind!=='其他'&&!$('nd').value);grow()}
 function grow(){const t=$('nt');t.style.height='44px';if(t.scrollHeight>44)t.style.height=t.scrollHeight+2+'px'}
 function clearNote(){editing=null;$('nt').value='';$('nd').value='';noteState()}
 function drawNotes(){
-  $('kinds').replaceChildren(...KINDS.map(k=>Object.assign(document.createElement('button'),{type:'button',textContent:k,className:k===kind?'on':'',onclick:()=>{kind=k;clearNote();drawNotes()}})));
+  $('kinds').replaceChildren(...KINDS.map(k=>Object.assign(document.createElement('button'),{type:'button',textContent:k,className:k===kind?'on':'',onclick:()=>{kind=k;sorting=false;clearNote();drawNotes()}})));
   $('nt').placeholder=HINT[kind];
-  const items=[...data.values()].flatMap(r=>(r.events||[]).filter(x=>x.tag===kind).map(x=>({x,date:r.date}))).sort((a,b)=>kind==='其他'?a.x.id-b.x.id:a.date.slice(5).localeCompare(b.date.slice(5)));
-  $('nlist').replaceChildren(...items.map(o=>{const d=document.createElement('div');d.className='ev';
+  const items=[...data.values()].flatMap(r=>(r.events||[]).filter(x=>x.tag===kind).map(x=>({x,date:r.date}))).sort((a,b)=>(a.x.order??1e9)-(b.x.order??1e9)||(kind==='其他'?a.x.id-b.x.id:a.date.slice(5).localeCompare(b.date.slice(5))));
+  $('sort').hidden=items.length<2;$('sort').textContent=sorting?'完成':'⇅ 调整顺序';
+  $('sort').onclick=()=>{sorting=!sorting;clearNote();drawNotes()};
+  $('nlist').replaceChildren(...items.map((o,i)=>{const d=document.createElement('div');d.className='ev';
     const c=document.createElement('div');c.className='c'+(kind==='其他'?' one':'');
     c.append(Object.assign(document.createElement('span'),{className:'tx',textContent:o.x.text}));
     if(kind!=='其他')c.append(Object.assign(document.createElement('span'),{className:'dt',textContent:ymd(o.date)}));
     const e=Object.assign(document.createElement('button'),{type:'button',textContent:'✎',onclick:()=>{editing={day:o.date,id:o.x.id};$('nd').value=o.date;$('nt').value=o.x.text;noteState();scrollTo(0,0)}});
     const del=Object.assign(document.createElement('button'),{type:'button',textContent:'×',onclick:()=>{if(!confirm('删除这一条？'))return;const r=rec(o.date);save({...r,events:r.events.filter(x=>x.id!==o.x.id)},()=>{clearNote();drawNotes()})}});
-    e.setAttribute('aria-label','修改');del.setAttribute('aria-label','删除');d.append(c,e,del);return d}));
+    e.setAttribute('aria-label','修改');del.setAttribute('aria-label','删除');if(sorting){const mv=(t,label,step)=>{const b=Object.assign(document.createElement('button'),{type:'button',textContent:t,disabled:!items[i+step],onclick:()=>swapNote(items,i,step)});b.setAttribute('aria-label',label);return b};d.append(c,mv('↑','上移',-1),mv('↓','下移',1))}else d.append(c,e,del);return d}));
 }
-$('noteBtn').onclick=()=>{if(!db||$('text').disabled)return;document.querySelector('main').hidden=true;$('nts').hidden=false;clearNote();drawNotes();scrollTo(0,0);history.pushState({n:1},'')};
+function swapNote(items,i,step){
+  const list=[...items];[list[i],list[i+step]]=[list[i+step],list[i]];
+  const pos=new Map(list.map((o,n)=>[o.x.id,n])),days=[...new Set(list.map(o=>o.date))];
+  $('nlist').querySelectorAll('button').forEach(b=>b.disabled=true);
+  days.forEach((day,n)=>{const r=rec(day);save({...r,events:r.events.map(x=>pos.has(x.id)?{...x,order:pos.get(x.id)}:x)},n===days.length-1?drawNotes:undefined)});
+}
+$('noteBtn').onclick=()=>{sorting=false;if(!db||$('text').disabled)return;document.querySelector('main').hidden=true;$('nts').hidden=false;clearNote();drawNotes();scrollTo(0,0);history.pushState({n:1},'')};
 $('nt').oninput=noteState;$('nd').onchange=noteState;$('nd').onclick=()=>{try{$('nd').showPicker()}catch{}};
 $('nadd').onclick=()=>{const n=new Date(),old=editing,text=$('nt').value.trim(),day=kind==='其他'?(old?old.day:`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`):$('nd').value;if(!text||!day)return;$('nadd').disabled=true;
-  const id=old?old.id:Date.now(),r=rec(day),ev={id,tag:kind,text},list=(r.events||[]).filter(x=>x.id!==id);
+  const id=old?old.id:Date.now(),r=rec(day),ev={id,tag:kind,text},prev=old&&rec(old.day).events.find(x=>x.id===id),list=(r.events||[]).filter(x=>x.id!==id);
+  if(prev&&prev.order!==undefined)ev.order=prev.order;
   save({...r,events:[...list,ev]},()=>{const done=()=>{clearNote();drawNotes()};
     if(old&&old.day!==day){const o=rec(old.day);save({...o,events:o.events.filter(x=>x.id!==id)},done)}else done()})};
 addEventListener('popstate',closeReport);
