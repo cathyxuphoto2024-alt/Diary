@@ -1,4 +1,4 @@
-const C='diary-v10',F=['./','index.html','manifest.json','icon.png'];
+const C='diary-v11',F=['./','index.html','manifest.json','icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('diary-')&&n!==C).map(n=>caches.delete(n))))));
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;
