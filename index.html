@@ -37,7 +37,7 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 .book svg{width:210px;filter:drop-shadow(0 0 14px #f4d58d99)}
 #lock h1{white-space:nowrap;font:400 clamp(44px,15vw,66px)/1.4 'Long Cang','Kaiti SC',cursive;letter-spacing:2px;color:#ffe6a3;text-shadow:0 0 18px #f4d58d77}.motto{font:26px/1.5 'Long Cang','Kaiti SC',cursive}
 #lock .go{background:#f4d58d;color:#1c2640;font:24px/1.4 'Long Cang',cursive}#setpw,#lock small{color:#c9d3f0}
-#nts{max-width:640px;margin:auto;padding:14px}#kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#nt{min-height:44px;height:44px;line-height:26px;background-image:none;resize:none;border:1px solid var(--line)}#ndl{display:inline-block;margin-bottom:8px;min-width:12em}#ndl[hidden]{display:none}#nlist .c{display:grid;grid-template-columns:minmax(0,1fr) 8.4em;column-gap:.5em}#nlist .c.one{grid-template-columns:minmax(0,1fr)}#nlist .tx{grid-column:auto}#kinds button.on{background:var(--blue);color:var(--on)}#nd,#nt{font:inherit;width:100%;padding:8px;margin-bottom:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}#rpt{max-width:640px;margin:auto;padding:14px}
+#nts{max-width:640px;margin:auto;padding:14px}#kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#nt{min-height:44px;height:44px;line-height:26px;background-image:none;resize:none;border:1px solid var(--line)}#ndl{display:inline-block;margin-bottom:8px;min-width:12em}#ndl[hidden]{display:none}#nlist .c{display:grid;grid-template-columns:minmax(0,1fr) 8.4em;column-gap:.5em}#nlist .c.one{grid-template-columns:minmax(0,1fr)}#nlist .tx{grid-column:auto}#nrow{display:flex;gap:4px;align-items:flex-start;margin-bottom:10px}#nrow #ndl{display:block;flex:none;min-width:0;margin:0;font-size:14px;padding:9px 6px;white-space:nowrap}#nrow #ndl[hidden]{display:none}#nrow #nt{flex:1;min-width:0;width:auto;margin:0;padding:8px 6px}#nrow button{flex:none;min-width:40px;min-height:44px;padding:0 6px;font-size:20px}#sort.on{background:var(--blue);color:var(--on)}#kinds button.on{background:var(--blue);color:var(--on)}#nd,#nt{font:inherit;width:100%;padding:8px;margin-bottom:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}#rpt{max-width:640px;margin:auto;padding:14px}
 #tags{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0}#tags button{padding:4px 0;font-size:15px;white-space:nowrap}
 #tags button.on{background:var(--blue);color:var(--on)}
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.d{position:relative;display:block;padding:8px;min-height:44px;background:var(--paper);border:1px solid var(--line);border-radius:8px;font-size:15px}.d input{position:absolute;inset:0;width:100%;opacity:0}
@@ -71,10 +71,7 @@ dialog{border:0;padding:8px;background:var(--paper);color:var(--ink);max-width:9
 <div id="nts" hidden>
 <button id="nback" type="button">‹ 返回</button>
 <div id="kinds"></div>
-<label class="d" id="ndl"><span id="nds"></span><input id="nd" type="date" aria-label="日期"></label><br>
-<textarea id="nt" rows="1" aria-label="备注内容"></textarea>
-<div class="mid"><button id="nadd" type="button" class="ok" aria-label="记下">✓</button></div>
-<div class="mid"><button id="sort" type="button">⇅ 调整顺序</button></div>
+<div id="nrow"><label class="d" id="ndl"><span id="nds"></span><input id="nd" type="date" aria-label="日期"></label><textarea id="nt" rows="1" aria-label="备注内容"></textarea><button id="nadd" type="button" class="ok" aria-label="记下">✓</button><button id="sort" type="button" aria-label="调整顺序">⇅</button></div>
 <div id="nlist"></div>
 </div>
 <div id="rpt" hidden>
@@ -222,16 +219,16 @@ function fill(o){$('et').value=o.text;tag=o.tag;$('ed').value=o.day;$('ee').valu
 function closeReport(){if($('rpt').hidden&&$('nts').hidden)return;$('rpt').hidden=$('nts').hidden=true;document.querySelector('main').hidden=false}
 $('tagBtn').onclick=()=>{if(!db||$('text').disabled)return;year=+cur.slice(0,4);$('msg').textContent='';fill(JSON.parse(localStorage.getItem(DK)||'null')||{text:'',tag,day:cur});drawList();document.querySelector('main').hidden=true;$('rpt').hidden=false;scrollTo(0,0);history.pushState({r:1},'')};
 $('back').onclick=$('nback').onclick=()=>history.back();
-const KINDS=['生日','纪念日','其他'],HINT={'生日':'谁的生日','纪念日':'什么纪念日','其他':'要记的事'};
+const KINDS=['生日','纪念日','其他'],HINT={'生日':'姓名','纪念日':'纪念日','其他':'记事'};
 let kind=KINDS[0],editing=null,sorting=false;
-function noteState(){$('nds').textContent=$('nd').value?ymd($('nd').value):'点这里选日期';$('ndl').hidden=kind==='其他';$('nadd').disabled=!$('nt').value.trim()||(kind!=='其他'&&!$('nd').value);grow()}
+function noteState(){$('nds').textContent=$('nd').value?ymd($('nd').value):'日期';$('ndl').hidden=kind==='其他';$('nadd').disabled=!$('nt').value.trim()||(kind!=='其他'&&!$('nd').value);grow()}
 function grow(){const t=$('nt');t.style.height='44px';if(t.scrollHeight>44)t.style.height=t.scrollHeight+2+'px'}
 function clearNote(){editing=null;$('nt').value='';$('nd').value='';noteState()}
 function drawNotes(){
   $('kinds').replaceChildren(...KINDS.map(k=>Object.assign(document.createElement('button'),{type:'button',textContent:k,className:k===kind?'on':'',onclick:()=>{kind=k;sorting=false;clearNote();drawNotes()}})));
   $('nt').placeholder=HINT[kind];
   const items=[...data.values()].flatMap(r=>(r.events||[]).filter(x=>x.tag===kind).map(x=>({x,date:r.date}))).sort((a,b)=>(a.x.order??1e9)-(b.x.order??1e9)||(kind==='其他'?a.x.id-b.x.id:a.date.slice(5).localeCompare(b.date.slice(5))));
-  $('sort').hidden=items.length<2;$('sort').textContent=sorting?'完成':'⇅ 调整顺序';
+  $('sort').disabled=items.length<2;if(items.length<2)sorting=false;$('sort').className=sorting?'on':'';$('sort').setAttribute('aria-pressed',sorting);
   $('sort').onclick=()=>{sorting=!sorting;clearNote();drawNotes()};
   $('nlist').replaceChildren(...items.map((o,i)=>{const d=document.createElement('div');d.className='ev';
     const c=document.createElement('div');c.className='c'+(kind==='其他'?' one':'');
